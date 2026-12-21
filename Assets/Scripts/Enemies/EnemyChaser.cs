@@ -8,7 +8,7 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody2D), typeof(Health))]
 public class EnemyChaser : MonoBehaviour
 {
-    [SerializeField] private float moveSpeed = 1.5f;
+    [SerializeField] private float moveSpeed = 0.9f;
     [SerializeField] private float detectRange = 6f;
     [Tooltip("Stop pushing once this close (so it doesn't shove the player around).")]
     [SerializeField] private float stopDistance = 0.3f;
@@ -54,7 +54,8 @@ public class EnemyChaser : MonoBehaviour
             return;
         }
 
-        rb.linearVelocity = toPlayer / dist * moveSpeed;
+        float speedMultiplier = TryGetComponent(out StatusEffects status) ? status.SpeedMultiplier : 1f;
+        rb.linearVelocity = toPlayer / dist * moveSpeed * speedMultiplier;
         if (spriteRenderer != null) spriteRenderer.flipX = toPlayer.x < 0f;
     }
 
