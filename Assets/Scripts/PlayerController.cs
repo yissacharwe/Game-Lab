@@ -48,6 +48,8 @@ public class PlayerController : MonoBehaviour
     /// <summary>Current movement input (after normalization).</summary>
     public Vector2 MoveInput { get; private set; }
     public bool IsMoving => MoveInput.sqrMagnitude > 0.01f;
+    /// <summary>Where the mouse is, in world space.</summary>
+    public Vector2 MouseWorldPosition { get; private set; }
     /// <summary>True while the attack button is held.</summary>
     public bool IsAttacking { get; private set; }
 
@@ -176,6 +178,7 @@ public class PlayerController : MonoBehaviour
         Vector3 mouseScreen = Mouse.current.position.ReadValue();
         mouseScreen.z = Mathf.Abs(cam.transform.position.z - transform.position.z);
         Vector2 mouseWorld = cam.ScreenToWorldPoint(mouseScreen);
+        MouseWorldPosition = mouseWorld;
 
         Vector2 toMouse = mouseWorld - (Vector2)transform.position;
         if (toMouse.sqrMagnitude < 0.0001f) return; // mouse on top of player: keep last facing
