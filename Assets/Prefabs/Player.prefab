@@ -14,6 +14,9 @@ GameObject:
   - component: {fileID: 83061333096843880}
   - component: {fileID: 2388086021786714922}
   - component: {fileID: 1902919154829593283}
+  - component: {fileID: 5126804437714629301}
+  - component: {fileID: 5126804437714629302}
+  - component: {fileID: 5126804437714629303}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -128,21 +131,55 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAttack
   damage: 1
   attackInterval: 0.4
+  attackRange: 0.6
+  attackRadius: 0.5
   knockbackForce: 3
   hitLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  range: 4
-  projectileSpeed: 7
-  projectileRadius: 0.08
-  blockingLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  noteColor: {r: 1, g: 0.81, b: 0, a: 1}
+--- !u!114 &5126804437714629301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6721897629141967906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0c054cc2bd2eaa47905c20663065bed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  library: {fileID: 0}
+  cancelKey: 38
+  maxCharges: 6
+  timeBetweenShots: 0.1
   muzzleOffset: {x: 0, y: 0.25}
-  muzzleDistance: 0.2
-  pixelsPerUnit: 100
-  sortingOrder: 400
+  sortingOrder: 420
+--- !u!114 &5126804437714629302
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6721897629141967906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f304c475ad8eb8941b22cb1e071575d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &5126804437714629303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6721897629141967906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 245c34334533405ba9128c6b1d610480, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animateIcons: 0
 --- !u!1001 &3316831340435669216
 PrefabInstance:
   m_ObjectHideFlags: 0

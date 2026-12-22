@@ -35,16 +35,24 @@ public class PlayerAttack : MonoBehaviour
 
     /// <summary>How far notes travel.</summary>
     public float Range => range;
+    /// <summary>Layers notes can damage (element attacks use the same setting).</summary>
+    public LayerMask HitLayers => hitLayers;
     /// <summary>Fired every time a note is shot.</summary>
     public event System.Action OnAttack;
 
     private PlayerController controller;
+    private ElementCaster caster;
     private float nextAttackTime;
 
-    private void Awake() => controller = GetComponent<PlayerController>();
+    private void Awake()
+    {
+        controller = GetComponent<PlayerController>();
+        caster = GetComponent<ElementCaster>();
+    }
 
     private void Update()
     {
+        if (caster != null && caster.BlocksBasicAttack) return; // left click is releasing charged elements
         if (!controller.IsAttacking || Time.time < nextAttackTime) return;
         nextAttackTime = Time.time + attackInterval;
         Shoot();

@@ -1,0 +1,153 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee42d4c260584fc48aff9175e025c1a8, type: 3}
+  m_Name: ElementLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::ElementLibrary
+  elements:
+  - type: 3
+    aseTag: fire
+    frames:
+    - {fileID: -3785430137296441935, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 9023243941553654851, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -2511112307453020218, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 7283656471600957715, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 5810295322216647629, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 97403733227029778, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 4234905663475816473, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 3307786166759417708, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    frameRate: 10.00001
+    tint: {r: 1, g: 0.45, b: 0.1, a: 1}
+    staffPitch: 3
+    damage: 2
+    speed: 7
+    range: 4
+    knockback: 2
+    radius: 0.1
+    effect: 1
+    effectAmount: 1
+    effectDuration: 2
+    effectStrength: 0.6
+  - type: 5
+    aseTag: water
+    frames:
+    - {fileID: -1410103402856302962, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 4333336162990279652, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -2851459188367639079, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 508037509593603343, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -7359011799970929001, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -6196437184154563761, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 7321218724708189920, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -3998041403884690893, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    frameRate: 9.999998
+    tint: {r: 0.35, g: 0.6, b: 1, a: 1}
+    staffPitch: 0
+    damage: 1
+    speed: 6
+    range: 4
+    knockback: 7
+    radius: 0.1
+    effect: 2
+    effectAmount: 0
+    effectDuration: 2
+    effectStrength: 0.5
+  - type: 1
+    aseTag: earth
+    frames:
+    - {fileID: -7300580904388673793, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -7338257468895135657, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 5756743788318360088, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -8680602693522408776, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -5569942348287876646, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -1583889373180328997, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -1460708499528156506, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -5174454382689016922, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    frameRate: 10.00001
+    tint: {r: 0.5, g: 0.3, b: 0.15, a: 1}
+    staffPitch: -6
+    damage: 3
+    speed: 4.5
+    range: 3
+    knockback: 5
+    radius: 0.15
+    effect: 0
+    effectAmount: 1
+    effectDuration: 2
+    effectStrength: 0.5
+  - type: 0
+    aseTag: air
+    frames:
+    - {fileID: -1383093327318767891, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 5209300575435319418, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -7515033575687103337, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 8641684863010005207, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -343368161714765690, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 4324622374437735108, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 5442186959188372664, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 1647493444882060039, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    frameRate: 10.000004
+    tint: {r: 0.9, g: 0.95, b: 1, a: 1}
+    staffPitch: 6
+    damage: 1
+    speed: 11
+    range: 6
+    knockback: 2
+    radius: 0.08
+    effect: 3
+    effectAmount: 1
+    effectDuration: 2
+    effectStrength: 0.5
+  - type: 2
+    aseTag: elec
+    frames:
+    - {fileID: 5043640087387939400, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -3085353175182083821, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 3447000743642357581, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 4293727224796673785, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 4687149946094255965, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -2824232380609542570, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 2518719996511563452, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 9094882256570495129, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    frameRate: 10.00001
+    tint: {r: 0.6, g: 0.2, b: 1, a: 1}
+    staffPitch: 4
+    damage: 1
+    speed: 9
+    range: 5
+    knockback: 1
+    radius: 0.08
+    effect: 4
+    effectAmount: 2
+    effectDuration: 2
+    effectStrength: 1.8
+  - type: 4
+    aseTag: life
+    frames:
+    - {fileID: 4518032861173129448, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -4213800785365944648, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 626852101499184302, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: 3348640869900687714, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -3386595487977805383, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -6339061095355144649, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -8796772686980215360, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    - {fileID: -1564474158484815051, guid: e445f1e910d77fb44959427d8e43960c, type: 3}
+    frameRate: 10.00001
+    tint: {r: 0.45, g: 0.85, b: 0.3, a: 1}
+    staffPitch: -3
+    damage: 1
+    speed: 6
+    range: 4
+    knockback: 2
+    radius: 0.12
+    effect: 5
+    effectAmount: 1
+    effectDuration: 2
+    effectStrength: 0.5
