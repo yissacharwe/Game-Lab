@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 3262628537222042722}
   - component: {fileID: 3020668447183891405}
   m_Layer: 0
-  m_Name: UnderworldPallete
+  m_Name: UnderworldTilePalette
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

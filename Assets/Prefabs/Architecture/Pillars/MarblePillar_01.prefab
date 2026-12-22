@@ -194,7 +194,7 @@ GameObject:
   - component: {fileID: 8317048852304450560}
   - component: {fileID: 8914184572149800241}
   m_Layer: 0
-  m_Name: Pillar_Prototype
+  m_Name: MarblePillar_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
