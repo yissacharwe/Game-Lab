@@ -131,12 +131,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAttack
   damage: 1
   attackInterval: 0.4
-  attackRange: 0.6
-  attackRadius: 0.5
   knockbackForce: 3
   hitLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  range: 4
+  projectileSpeed: 7
+  projectileRadius: 0.08
+  blockingLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  noteColor: {r: 1, g: 0.81, b: 0, a: 1}
+  muzzleOffset: {x: 0, y: 0.25}
+  muzzleDistance: 0.2
+  pixelsPerUnit: 100
+  sortingOrder: 400
 --- !u!114 &5126804437714629301
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -150,6 +159,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   library: {fileID: 0}
+  slotKeys: 1f0000001300000020000000
+  sets:
+  - name: Set 1
+    elements: 030000000100000000000000
+  - name: Set 2
+    elements: 050000000400000002000000
+  scrollSwitchesSets: 1
+  invertScroll: 0
+  scrollCooldown: 0.12
   cancelKey: 38
   maxCharges: 6
   timeBetweenShots: 0.1
@@ -167,6 +185,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f304c475ad8eb8941b22cb1e071575d6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  centerOffset: {x: 0, y: 0.28}
+  radius: 0.62
+  lineSpacing: 3
+  staffColor: {r: 0.1, g: 0.08, b: 0.12, a: 0.75}
+  barColor: {r: 0.1, g: 0.08, b: 0.12, a: 1}
+  startAngle: 135
+  alwaysShowStaff: 0
+  noteSpacingDegrees: 0
+  noteScale: 0.85
+  popTime: 0.12
+  leaveTime: 0.15
+  fadeSpeed: 8
+  pixelsPerUnit: 100
+  sortingOrder: 450
 --- !u!114 &5126804437714629303
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -179,7 +211,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 245c34334533405ba9128c6b1d610480, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  caster: {fileID: 0}
+  margin: {x: 30, y: 30}
+  slotSize: 72
+  slotGap: 8
+  rowGap: 12
+  iconSize: 46
+  showElementNames: 1
+  showHint: 1
+  activeBorder: {r: 1, g: 0.81, b: 0, a: 1}
+  inactiveBorder: {r: 0.25, g: 0.22, b: 0.3, a: 1}
+  slotBackground: {r: 0.08, g: 0.06, b: 0.1, a: 0.85}
+  flashColor: {r: 1, g: 0.95, b: 0.7, a: 1}
+  inactiveAlpha: 0.4
   animateIcons: 0
+  inactiveScale: 0.85
+  switchSpeed: 12
 --- !u!1001 &3316831340435669216
 PrefabInstance:
   m_ObjectHideFlags: 0
