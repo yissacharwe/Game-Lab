@@ -6,6 +6,8 @@ using UnityEngine.InputSystem;
 /// - WASD (or arrows / gamepad left stick) moves the player via Rigidbody2D.
 /// - The player faces wherever the mouse is on screen.
 /// - Drives the Animator: IsMoving, IsAttacking (bools), AimX, AimY (floats).
+///   AimX/AimY are snapped to 8 directions. Only the S, SE, E, NE and N sprites are drawn;
+///   SW, W and NW use the eastern ones, mirrored here with flipX.
 /// Attach to the "Orpheus" object (the one with the Rigidbody2D).
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
@@ -26,8 +28,10 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float verticalSpeedScale = 1f;
 
     [Header("Facing")]
-    [Tooltip("Flip the sprite left/right toward the mouse. Untick once the Animator uses 8-direction sprites.")]
+    [Tooltip("Mirror the sprite for the western directions (SW, W, NW). Untick if those ever get their own sprites.")]
     [SerializeField] private bool flipSpriteTowardMouse = true;
+    [Tooltip("Centre of Orpheus's body relative to the pivot (his feet). Facing is measured from here.")]
+    [SerializeField] private Vector2 bodyCenter = new Vector2(0f, 0.47f);
     [Tooltip("Sprite to flip left/right toward the mouse. Auto-found if empty.")]
     [SerializeField] private SpriteRenderer spriteRenderer;
     [Tooltip("Set true if the Orpheus sprite is drawn facing LEFT by default.")]
@@ -160,8 +164,9 @@ public class PlayerController : MonoBehaviour
         if (animator == null) return;
         if (hasIsMoving)    animator.SetBool(IsMovingHash, IsMoving);
         if (hasIsAttacking) animator.SetBool(IsAttackingHash, IsAttacking);
-        if (hasAimX)        animator.SetFloat(AimXHash, AimDirection.x);
-        if (hasAimY)        animator.SetFloat(AimYHash, AimDirection.y);
+        float facing = FacingIndex8 * 45f * Mathf.Deg2Rad;
+        if (hasAimX)        animator.SetFloat(AimXHash, Mathf.Cos(facing));
+        if (hasAimY)        animator.SetFloat(AimYHash, Mathf.Sin(facing));
     }
 
     private void FixedUpdate()
@@ -180,18 +185,18 @@ public class PlayerController : MonoBehaviour
         Vector2 mouseWorld = cam.ScreenToWorldPoint(mouseScreen);
         MouseWorldPosition = mouseWorld;
 
-        Vector2 toMouse = mouseWorld - (Vector2)transform.position;
+        Vector2 toMouse = mouseWorld - ((Vector2)transform.position + bodyCenter);
         if (toMouse.sqrMagnitude < 0.0001f) return; // mouse on top of player: keep last facing
 
         AimDirection = toMouse.normalized;
         AimAngle = Mathf.Atan2(AimDirection.y, AimDirection.x) * Mathf.Rad2Deg;
         FacingIndex8 = Mathf.RoundToInt(Mathf.Repeat(AimAngle, 360f) / 45f) % 8;
 
-        // Flip the sprite left/right (don't rotate pixel-art body).
+        // Mirror the eastern sprites for NW, W and SW (don't rotate pixel-art body).
         if (flipSpriteTowardMouse && spriteRenderer != null)
         {
-            bool mouseIsLeft = AimDirection.x < 0f;
-            spriteRenderer.flipX = spriteFacesLeft ? !mouseIsLeft : mouseIsLeft;
+            bool facingWest = FacingIndex8 >= 3 && FacingIndex8 <= 5;
+            spriteRenderer.flipX = spriteFacesLeft ? !facingWest : facingWest;
         }
 
         // Rotate an optional aim child (weapon/indicator) to point at the mouse.
