@@ -24,9 +24,9 @@ public class AimCursor : MonoBehaviour
 
     [Header("Arrow")]
     [Tooltip("How far from the player the arrow orbits.")]
-    [SerializeField] private float arrowDistance = 0.45f;
+    [SerializeField] private float arrowDistance = 0.5f;
     [Tooltip("Centre of Orpheus's body relative to the Player's pivot (his feet).")]
-    [SerializeField] private Vector2 bodyOffset = new Vector2(0f, 0.25f);
+    [SerializeField] private Vector2 bodyOffset = new Vector2(0f, 0.47f);
 
     [Header("Feedback")]
     [Tooltip("Crosshair grows to this size for a moment on each attack.")]
@@ -36,7 +36,6 @@ public class AimCursor : MonoBehaviour
     [SerializeField] private float pulseTime = 0.15f;
 
     private PlayerController controller;
-    private PlayerAttack attack;
     private ElementCaster caster;
     private Camera cam;
 
@@ -47,13 +46,11 @@ public class AimCursor : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<PlayerController>();
-        attack = GetComponent<PlayerAttack>();
         caster = GetComponent<ElementCaster>();
     }
 
     private void OnEnable()
     {
-        if (attack != null) attack.OnAttack += HandleAttack;
         if (caster != null) caster.OnNoteFired += HandleNoteFired;
         ApplyCursorVisibility(true);
         if (root != null) root.gameObject.SetActive(true);
@@ -61,7 +58,6 @@ public class AimCursor : MonoBehaviour
 
     private void OnDisable()
     {
-        if (attack != null) attack.OnAttack -= HandleAttack;
         if (caster != null) caster.OnNoteFired -= HandleNoteFired;
         Cursor.visible = true;
         if (root != null) root.gameObject.SetActive(false);
@@ -91,7 +87,6 @@ public class AimCursor : MonoBehaviour
         if (showDirectionArrow) arrow = MakeRenderer("Arrow", BuildArrow());
     }
 
-    private void HandleAttack() => pulseTimer = pulseTime;
     private void HandleNoteFired(int _) => pulseTimer = pulseTime;
 
     private void LateUpdate()
@@ -99,8 +94,10 @@ public class AimCursor : MonoBehaviour
         if (root == null) return;
         if (cam == null) cam = Camera.main;
 
-        Vector2 aim = controller.AimDirection;
-        Vector2 playerPos = transform.position;
+        // aim from the middle of the body, so the arrow points straight at the crosshair
+        Vector2 center = (Vector2)transform.position + bodyOffset;
+        Vector2 aim = controller.MouseWorldPosition - center;
+        aim = aim.sqrMagnitude < 0.0001f ? controller.AimDirection : aim.normalized;
         float angle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
 
         float pulse = 0f;
@@ -123,7 +120,7 @@ public class AimCursor : MonoBehaviour
         // Arrow orbiting Orpheus, pointing at the aim
         if (arrow != null)
         {
-            arrow.transform.position = playerPos + bodyOffset + aim * (arrowDistance + arrowKick * pulse);
+            arrow.transform.position = center + aim * (arrowDistance + arrowKick * pulse);
             arrow.transform.rotation = Quaternion.Euler(0f, 0f, angle);
         }
 
