@@ -36,7 +36,6 @@ public class AimCursor : MonoBehaviour
     [SerializeField] private float pulseTime = 0.15f;
 
     private PlayerController controller;
-    private PlayerAttack attack;
     private ElementCaster caster;
     private Camera cam;
 
@@ -47,13 +46,11 @@ public class AimCursor : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<PlayerController>();
-        attack = GetComponent<PlayerAttack>();
         caster = GetComponent<ElementCaster>();
     }
 
     private void OnEnable()
     {
-        if (attack != null) attack.OnAttack += HandleAttack;
         if (caster != null) caster.OnNoteFired += HandleNoteFired;
         ApplyCursorVisibility(true);
         if (root != null) root.gameObject.SetActive(true);
@@ -61,7 +58,6 @@ public class AimCursor : MonoBehaviour
 
     private void OnDisable()
     {
-        if (attack != null) attack.OnAttack -= HandleAttack;
         if (caster != null) caster.OnNoteFired -= HandleNoteFired;
         Cursor.visible = true;
         if (root != null) root.gameObject.SetActive(false);
@@ -91,7 +87,6 @@ public class AimCursor : MonoBehaviour
         if (showDirectionArrow) arrow = MakeRenderer("Arrow", BuildArrow());
     }
 
-    private void HandleAttack() => pulseTimer = pulseTime;
     private void HandleNoteFired(int _) => pulseTimer = pulseTime;
 
     private void LateUpdate()

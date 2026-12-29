@@ -20,7 +20,6 @@ public class PlayerHealth : MonoBehaviour
     {
         Debug.Log("Orpheus died");
         if (TryGetComponent(out PlayerController pc)) pc.enabled = false;
-        if (TryGetComponent(out PlayerAttack pa)) pa.enabled = false;
         if (TryGetComponent(out Rigidbody2D rb)) rb.linearVelocity = Vector2.zero;
         // TODO: game-over screen / restart
     }

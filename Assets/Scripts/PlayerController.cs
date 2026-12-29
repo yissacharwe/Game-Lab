@@ -61,7 +61,11 @@ public class PlayerController : MonoBehaviour
     private static readonly int IsAttackingHash = Animator.StringToHash("IsAttacking");
     private static readonly int AimXHash        = Animator.StringToHash("AimX");
     private static readonly int AimYHash        = Animator.StringToHash("AimY");
+    private static readonly int AttackStateHash     = Animator.StringToHash("Attacking");
+    private static readonly int AttackWalkStateHash = Animator.StringToHash("Attacking/Walking");
     private bool hasIsMoving, hasIsAttacking, hasAimX, hasAimY;
+    private bool attackAnimating;
+    private int attackStartFrame;
 
     private Rigidbody2D rb;
     private Camera cam;
@@ -141,6 +145,8 @@ public class PlayerController : MonoBehaviour
     {
         if (ownsMoveAction) move?.Disable();
         if (ownsAttackAction) attack?.Disable();
+        attackAnimating = false;
+        if (hasIsAttacking && animator != null && animator.isActiveAndEnabled) animator.SetBool(IsAttackingHash, false);
     }
 
     private void OnDestroy()
@@ -163,10 +169,39 @@ public class PlayerController : MonoBehaviour
     {
         if (animator == null) return;
         if (hasIsMoving)    animator.SetBool(IsMovingHash, IsMoving);
-        if (hasIsAttacking) animator.SetBool(IsAttackingHash, IsAttacking);
+        UpdateAttackAnimation();
+        if (hasIsAttacking) animator.SetBool(IsAttackingHash, attackAnimating);
         float facing = FacingIndex8 * 45f * Mathf.Deg2Rad;
         if (hasAimX)        animator.SetFloat(AimXHash, Mathf.Cos(facing));
         if (hasAimY)        animator.SetFloat(AimYHash, Mathf.Sin(facing));
+    }
+
+    /// <summary>Plays the attack animation once, from start to end. Called when notes are fired.</summary>
+    public void PlayAttackAnimation()
+    {
+        if (animator == null || !hasIsAttacking) return;
+        attackAnimating = true;
+        attackStartFrame = Time.frameCount;
+        animator.SetBool(IsAttackingHash, true);
+        animator.Play(IsMoving ? AttackWalkStateHash : AttackStateHash, 0, 0f);
+    }
+
+    /// <summary>
+    /// Keeps the attack animation going until its last frame. Starting or stopping walking
+    /// partway switches between the standing and walking version without restarting it.
+    /// </summary>
+    private void UpdateAttackAnimation()
+    {
+        if (!attackAnimating || Time.frameCount <= attackStartFrame + 1) return; // let the animator enter the state first
+
+        var state = animator.GetCurrentAnimatorStateInfo(0);
+        bool walkingVersion = state.shortNameHash == AttackWalkStateHash;
+        bool inAttack = walkingVersion || state.shortNameHash == AttackStateHash;
+        bool lastFrame = state.normalizedTime + Time.deltaTime / Mathf.Max(0.01f, state.length) >= 1f;
+
+        if (!inAttack || lastFrame) attackAnimating = false;
+        else if (walkingVersion != IsMoving)
+            animator.Play(IsMoving ? AttackWalkStateHash : AttackStateHash, 0, state.normalizedTime);
     }
 
     private void FixedUpdate()

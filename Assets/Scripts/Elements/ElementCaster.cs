@@ -8,7 +8,7 @@ using UnityEngine.InputSystem;
 /// Charge elements with Q/E/R, which cast the three elements of the active set.
 /// The mouse wheel switches between sets. Left-click fires what the notes add up to:
 /// WheelResolver decides (combos and the element table) and AttackCaster carries it out.
-/// Put this on the Player (same object as PlayerController and PlayerAttack).
+/// Put this on the Player (same object as PlayerController).
 /// </summary>
 [RequireComponent(typeof(PlayerController))]
 public class ElementCaster : MonoBehaviour
@@ -46,6 +46,9 @@ public class ElementCaster : MonoBehaviour
     [Tooltip("Delay between attacks when a full wheel is released.")]
     [SerializeField] private float timeBetweenAttacks = 0.22f;
 
+    [Tooltip("Layers the attacks can damage. Set this to your Enemy layer.")]
+    [SerializeField] private LayerMask hitLayers = ~0;
+
     [Header("Where notes fire from if there is no staff")]
     [SerializeField] private Vector2 muzzleOffset = new Vector2(0f, 0.25f);
     [SerializeField] private int sortingOrder = 420;
@@ -80,21 +83,16 @@ public class ElementCaster : MonoBehaviour
     /// <summary>Optional: returns the world position a released note should fire from (set by ChargeStaffUI).</summary>
     public Func<int, Vector2?> FiringOriginProvider;
 
-    /// <summary>True while the basic lyre shot should be held back (notes charged, or this click released them).</summary>
-    public bool BlocksBasicAttack => charges.Count > 0 || suppressUntilRelease;
-
     private readonly List<ElementType> charges = new();
     private PlayerController controller;
-    private PlayerAttack basicAttack;
     private Health health;
     private AttackCaster attackCaster;
-    private bool wasAttacking, suppressUntilRelease;
+    private bool wasAttacking;
     private float nextScrollTime;
 
     private void Awake()
     {
         controller = GetComponent<PlayerController>();
-        basicAttack = GetComponent<PlayerAttack>();
         health = GetComponentInParent<Health>();
         if (library == null) library = Resources.Load<ElementLibrary>("ElementLibrary");
         if (library == null)
@@ -138,7 +136,6 @@ public class ElementCaster : MonoBehaviour
 
         bool attacking = controller.IsAttacking;
         if (attacking && !wasAttacking && charges.Count > 0) Release();
-        if (!attacking) suppressUntilRelease = false;
         wasAttacking = attacking;
     }
 
@@ -172,7 +169,7 @@ public class ElementCaster : MonoBehaviour
         if (charges.Count == 0) return;
         var sequence = new List<ElementType>(charges);
         charges.Clear();
-        suppressUntilRelease = true;
+        controller.PlayAttackAnimation();
         OnReleaseStarted?.Invoke(sequence);
         OnPlanChanged?.Invoke(null);
         StartCoroutine(FirePlan(WheelResolver.Resolve(sequence)));
@@ -180,8 +177,6 @@ public class ElementCaster : MonoBehaviour
 
     private IEnumerator FirePlan(WheelPlan plan)
     {
-        LayerMask hitLayers = basicAttack != null ? basicAttack.HitLayers : (LayerMask)~0;
-
         // notes that cancelled out just leave the staff
         for (int n = 0; n < plan.attackOfNote.Length; n++)
             if (plan.attackOfNote[n] < 0) OnNoteFired?.Invoke(n);
