@@ -4,6 +4,7 @@ using UnityEngine;
 /// <summary>
 /// Draws a circular music staff around Orpheus and shows each charged element as a note on it,
 /// going clockwise from the bar line. Notes leave the staff one by one when the charge is fired.
+/// Used-up notes are grey, notes that form a combo pulse together, and notes that would hurt Orpheus flicker.
 /// Put this on the Player together with ElementCaster.
 /// </summary>
 [RequireComponent(typeof(ElementCaster))]
@@ -11,7 +12,7 @@ public class ChargeStaffUI : MonoBehaviour
 {
     [Header("Staff")]
     [Tooltip("Centre of the circle relative to the Player's pivot (his feet).")]
-    [SerializeField] private Vector2 centerOffset = new Vector2(0f, 0.28f);
+    [SerializeField] private Vector2 centerOffset = new Vector2(-0.02f, 0.47f);
     [Tooltip("Radius of the middle staff line, in world units.")]
     [SerializeField] private float radius = 0.62f;
     [Tooltip("Pixels between the 5 staff lines.")]
@@ -24,7 +25,7 @@ public class ChargeStaffUI : MonoBehaviour
     [SerializeField] private bool alwaysShowStaff = false;
 
     [Header("Notes")]
-    [Tooltip("Degrees between notes. Leave 0 to spread the max charges evenly.")]
+    [Tooltip("Degrees between notes. Leave 0 to spread a full wheel evenly around the whole circle.")]
     [SerializeField] private float noteSpacingDegrees = 0f;
     [SerializeField] private float noteScale = 0.85f;
     [SerializeField] private float popTime = 0.12f;
@@ -45,6 +46,7 @@ public class ChargeStaffUI : MonoBehaviour
         public Vector3 centerOffset;
         public float bornAt;
         public float leavingAt = -1f;
+        public bool spent, inCombo, dangerous;
     }
 
     private ElementCaster caster;
@@ -61,6 +63,7 @@ public class ChargeStaffUI : MonoBehaviour
     private void OnEnable()
     {
         caster.OnChargeAdded += HandleChargeAdded;
+        caster.OnPlanChanged += HandlePlanChanged;
         caster.OnChargesCancelled += HandleCancelled;
         caster.OnReleaseStarted += HandleRelease;
         caster.OnNoteFired += HandleNoteFired;
@@ -71,6 +74,7 @@ public class ChargeStaffUI : MonoBehaviour
     private void OnDisable()
     {
         caster.OnChargeAdded -= HandleChargeAdded;
+        caster.OnPlanChanged -= HandlePlanChanged;
         caster.OnChargesCancelled -= HandleCancelled;
         caster.OnReleaseStarted -= HandleRelease;
         caster.OnNoteFired -= HandleNoteFired;
@@ -86,7 +90,7 @@ public class ChargeStaffUI : MonoBehaviour
     private void Start()
     {
         root = new GameObject("ChargeStaff").transform;
-        spacing = noteSpacingDegrees > 0f ? noteSpacingDegrees : 290f / Mathf.Max(1, caster.MaxCharges);
+        spacing = noteSpacingDegrees > 0f ? noteSpacingDegrees : 360f / Mathf.Max(1, caster.MaxCharges);
 
         var go = new GameObject("Staff");
         go.transform.SetParent(root, false);
@@ -130,6 +134,19 @@ public class ChargeStaffUI : MonoBehaviour
         float r = radius + data.staffPitch / (float)pixelsPerUnit;
         go.transform.localPosition = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * r;
         charging.Add(note);
+    }
+
+    private void HandlePlanChanged(WheelPlan plan)
+    {
+        if (plan == null) return;
+        for (int i = 0; i < charging.Count && i < plan.spent.Length; i++)
+        {
+            int a = plan.attackOfNote[i];
+            var attack = a >= 0 ? plan.attacks[a] : null;
+            charging[i].spent = plan.spent[i];
+            charging[i].dangerous = attack != null && attack.HurtsPlayer;
+            charging[i].inCombo = attack != null && attack.kind != AttackKind.Element && !attack.HurtsPlayer;
+        }
     }
 
     private void HandleCancelled()
@@ -205,8 +222,14 @@ public class ChargeStaffUI : MonoBehaviour
         {
             float k = Mathf.Clamp01((Time.time - n.bornAt) / popTime);
             float pop = Mathf.Lerp(1.6f, 1f, k * k);
+            if (n.inCombo) pop *= 1f + 0.12f * Mathf.Sin(Time.time * 9f);
             n.transform.localScale = Vector3.one * noteScale * pop;
-            n.renderer.color = new Color(1f, 1f, 1f, alpha);
+
+            Color c = Color.white;
+            if (n.spent) c = new Color(0.35f, 0.35f, 0.35f, 0.6f);
+            else if (n.dangerous && (int)(Time.time * 10f) % 2 == 0) c = new Color(1f, 0.3f, 0.3f);
+            c.a *= alpha;
+            n.renderer.color = c;
         }
     }
 

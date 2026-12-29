@@ -21,6 +21,8 @@ public class ElementHotbarUI : MonoBehaviour
     [SerializeField] private float iconSize = 46f;
     [SerializeField] private bool showElementNames = true;
     [SerializeField] private bool showHint = true;
+    [Tooltip("Show what the notes on the wheel will do when fired.")]
+    [SerializeField] private bool showNextAttack = true;
 
     [Header("Colours")]
     [SerializeField] private Color activeBorder = new Color(1f, 0.81f, 0f, 1f);
@@ -54,6 +56,7 @@ public class ElementHotbarUI : MonoBehaviour
 
     private readonly List<Row> rows = new();
     private Font font;
+    private Text nextAttack;
 
     private void Start()
     {
@@ -68,6 +71,7 @@ public class ElementHotbarUI : MonoBehaviour
         Build();
         caster.OnSlotPressed += HandleSlotPressed;
         caster.OnChargeRejected += HandleRejected;
+        caster.OnPlanChanged += HandlePlanChanged;
         foreach (var r in rows) r.scale = 1f;
         Apply(instant: true);
     }
@@ -77,11 +81,21 @@ public class ElementHotbarUI : MonoBehaviour
         if (caster == null) return;
         caster.OnSlotPressed -= HandleSlotPressed;
         caster.OnChargeRejected -= HandleRejected;
+        caster.OnPlanChanged -= HandlePlanChanged;
     }
 
     private void HandleSlotPressed(int set, int slot)
     {
         if (set < rows.Count && slot < rows[set].slots.Count) rows[set].slots[slot].flash = 1f;
+    }
+
+    private void HandlePlanChanged(WheelPlan plan)
+    {
+        if (nextAttack == null) return;
+        if (plan == null) { nextAttack.text = ""; return; }
+        nextAttack.text = plan.attacks.Count == 0
+            ? "Nothing (the notes cancelled out)"
+            : string.Join("  >  ", plan.attacks.ConvertAll(WheelResolver.Describe));
     }
 
     private void HandleRejected()
@@ -171,6 +185,15 @@ public class ElementHotbarUI : MonoBehaviour
                 row.slots.Add(MakeSlot(row.rect, new Vector2(markerWidth + i * (slotSize + slotGap), 0f), data, type, key));
             }
             rows.Add(row);
+        }
+
+        if (showNextAttack)
+        {
+            nextAttack = MakeText((RectTransform)canvasGO.transform, "", 22, activeBorder, TextAnchor.LowerLeft);
+            var nrt = nextAttack.rectTransform;
+            nrt.anchorMin = nrt.anchorMax = nrt.pivot = Vector2.zero;
+            nrt.sizeDelta = new Vector2(900f, 28f);
+            nrt.anchoredPosition = new Vector2(margin.x + markerWidth, margin.y + sets.Count * (rowHeight + rowGap) + 26f);
         }
 
         if (showHint && sets.Count > 1)

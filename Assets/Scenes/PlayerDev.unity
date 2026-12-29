@@ -216,62 +216,6 @@ CapsuleCollider2D:
   m_Offset: {x: -0.03975442, y: 0.1598435}
   m_Size: {x: 0.22049117, y: 0.319687}
   m_Direction: 0
---- !u!1 &455378768
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 455378770}
-  - component: {fileID: 455378769}
-  m_Layer: 0
-  m_Name: EnemySpawner
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &455378769
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 455378768}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 105f1a8cb9d1386408ee1c3d724fc184, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
-  enemyPrefab: {fileID: 2497058433627975567, guid: d5de77663f4fef442a1ef65f8dcdfcd6, type: 3}
-  spawnInterval: 3
-  maxAlive: 5
-  minSpawnDistance: 5
-  maxSpawnDistance: 8
-  spawnArea: {fileID: 953071180}
-  spawnAttempts: 30
---- !u!4 &455378770
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 455378768}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.11082, y: 0.47548, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!19719996 &953071180 stripped
-TilemapCollider2D:
-  m_CorrespondingSourceObject: {fileID: 1307146172344118138, guid: 6cc24262787886a4eabda8ae2a401367, type: 3}
-  m_PrefabInstance: {fileID: 8953860848386710668}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1510733675
 GameObject:
   m_ObjectHideFlags: 0
@@ -452,6 +396,30 @@ MonoBehaviour:
   spriteFacesLeft: 0
   aimPivot: {fileID: 0}
   animator: {fileID: 0}
+--- !u!114 &1830999558
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1830999550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba66b4c9ddcb6af46837cc07e3ce34e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AimCursor
+  hideSystemCursor: 1
+  showReticle: 1
+  showDirectionArrow: 1
+  mainColor: {r: 1, g: 0.81, b: 0, a: 1}
+  outlineColor: {r: 0.25, g: 0.15, b: 0, a: 1}
+  pixelsPerUnit: 100
+  sortingOrder: 500
+  arrowDistance: 0.5
+  bodyOffset: {x: 0, y: 0.47}
+  pulseScale: 1.4
+  arrowKick: 0.12
+  pulseTime: 0.15
 --- !u!1 &1833843380
 GameObject:
   m_ObjectHideFlags: 0
@@ -625,6 +593,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6721897629141967906, guid: 0a8e086791c8fcf4898d69ad523ba90f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1830999557}
+    - targetCorrespondingSourceObject: {fileID: 6721897629141967906, guid: 0a8e086791c8fcf4898d69ad523ba90f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1830999558}
     - targetCorrespondingSourceObject: {fileID: 5674464988265371528, guid: 0a8e086791c8fcf4898d69ad523ba90f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 315325462}
@@ -694,5 +665,4 @@ SceneRoots:
   - {fileID: 1833843382}
   - {fileID: 8953860848386710668}
   - {fileID: 415140534820819456}
-  - {fileID: 455378770}
   - {fileID: 190546769}
