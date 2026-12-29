@@ -27594,7 +27594,9 @@ PrefabInstance:
       propertyPath: m_TileSpriteArray.Array.data[0].m_RefCount
       value: 1552
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5783586595937803377, guid: cb9a69a81013f9041aa8cdefe9d40467, type: 3}
+    - {fileID: 8737051276757346139, guid: cb9a69a81013f9041aa8cdefe9d40467, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
