@@ -6,9 +6,9 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Charge elements with Q/E/R, which cast the three elements of the active set.
-/// The mouse wheel switches between sets. Left-click fires every charged element
-/// at the mouse, in the order they were charged.
-/// Put this on the Player (same object as PlayerController and PlayerAttack).
+/// The mouse wheel switches between sets. Left-click fires what the notes add up to:
+/// WheelResolver decides (combos and the element table) and AttackCaster carries it out.
+/// Put this on the Player (same object as PlayerController).
 /// </summary>
 [RequireComponent(typeof(PlayerController))]
 public class ElementCaster : MonoBehaviour
@@ -43,8 +43,11 @@ public class ElementCaster : MonoBehaviour
     [Tooltip("Clears all charged notes without firing.")]
     [SerializeField] private Key cancelKey = Key.X;
     [SerializeField] private int maxCharges = 6;
-    [Tooltip("Delay between each note when a charge is released.")]
-    [SerializeField] private float timeBetweenShots = 0.1f;
+    [Tooltip("Delay between attacks when a full wheel is released.")]
+    [SerializeField] private float timeBetweenAttacks = 0.22f;
+
+    [Tooltip("Layers the attacks can damage. Set this to your Enemy layer.")]
+    [SerializeField] private LayerMask hitLayers = ~0;
 
     [Header("Where notes fire from if there is no staff")]
     [SerializeField] private Vector2 muzzleOffset = new Vector2(0f, 0.25f);
@@ -70,6 +73,8 @@ public class ElementCaster : MonoBehaviour
     public event Action OnChargesCancelled;
     /// <summary>A charge is being released; the list is the order they'll fire in.</summary>
     public event Action<IReadOnlyList<ElementType>> OnReleaseStarted;
+    /// <summary>The notes on the wheel now add up to something else (null = wheel is empty).</summary>
+    public event Action<WheelPlan> OnPlanChanged;
     /// <summary>(index in the released list) each time a note leaves.</summary>
     public event Action<int> OnNoteFired;
     /// <summary>Tried to charge but the staff is full.</summary>
@@ -78,29 +83,30 @@ public class ElementCaster : MonoBehaviour
     /// <summary>Optional: returns the world position a released note should fire from (set by ChargeStaffUI).</summary>
     public Func<int, Vector2?> FiringOriginProvider;
 
-    /// <summary>True while the basic lyre shot should be held back (notes charged, or this click released them).</summary>
-    public bool BlocksBasicAttack => charges.Count > 0 || suppressUntilRelease;
-
     private readonly List<ElementType> charges = new();
     private PlayerController controller;
-    private PlayerAttack basicAttack;
-    private bool wasAttacking, suppressUntilRelease;
+    private Health health;
+    private AttackCaster attackCaster;
+    private bool wasAttacking;
     private float nextScrollTime;
 
     private void Awake()
     {
         controller = GetComponent<PlayerController>();
-        basicAttack = GetComponent<PlayerAttack>();
+        health = GetComponentInParent<Health>();
         if (library == null) library = Resources.Load<ElementLibrary>("ElementLibrary");
         if (library == null)
         {
             Debug.LogWarning("ElementCaster: no ElementLibrary found in Resources; using defaults without sprites.", this);
             library = ElementLibrary.CreateRuntimeDefault();
         }
+        attackCaster = new AttackCaster(this, library, controller, sortingOrder);
     }
 
     private void Update()
     {
+        if (health != null && health.IsDead) return;
+
         var kb = Keyboard.current;
         if (kb != null && sets != null && sets.Length > 0)
         {
@@ -130,7 +136,6 @@ public class ElementCaster : MonoBehaviour
 
         bool attacking = controller.IsAttacking;
         if (attacking && !wasAttacking && charges.Count > 0) Release();
-        if (!attacking) suppressUntilRelease = false;
         wasAttacking = attacking;
     }
 
@@ -148,6 +153,7 @@ public class ElementCaster : MonoBehaviour
         if (charges.Count >= maxCharges) { OnChargeRejected?.Invoke(); return; }
         charges.Add(element);
         OnChargeAdded?.Invoke(charges.Count - 1, element);
+        OnPlanChanged?.Invoke(WheelResolver.Resolve(charges));
     }
 
     public void Cancel()
@@ -155,6 +161,7 @@ public class ElementCaster : MonoBehaviour
         if (charges.Count == 0) return;
         charges.Clear();
         OnChargesCancelled?.Invoke();
+        OnPlanChanged?.Invoke(null);
     }
 
     public void Release()
@@ -162,27 +169,28 @@ public class ElementCaster : MonoBehaviour
         if (charges.Count == 0) return;
         var sequence = new List<ElementType>(charges);
         charges.Clear();
-        suppressUntilRelease = true;
+        controller.PlayAttackAnimation();
         OnReleaseStarted?.Invoke(sequence);
-        StartCoroutine(FireSequence(sequence));
+        OnPlanChanged?.Invoke(null);
+        StartCoroutine(FirePlan(WheelResolver.Resolve(sequence)));
     }
 
-    private IEnumerator FireSequence(List<ElementType> sequence)
+    private IEnumerator FirePlan(WheelPlan plan)
     {
-        LayerMask hitLayers = basicAttack != null ? basicAttack.HitLayers : (LayerMask)~0;
+        // notes that cancelled out just leave the staff
+        for (int n = 0; n < plan.attackOfNote.Length; n++)
+            if (plan.attackOfNote[n] < 0) OnNoteFired?.Invoke(n);
 
-        for (int i = 0; i < sequence.Count; i++)
+        for (int i = 0; i < plan.attacks.Count; i++)
         {
-            var data = library.Get(sequence[i]);
-            if (data != null)
-            {
-                Vector2 origin = FiringOriginProvider?.Invoke(i) ?? (Vector2)transform.position + muzzleOffset;
-                Vector2 dir = controller.MouseWorldPosition - origin;
-                if (dir.sqrMagnitude < 0.01f) dir = controller.AimDirection;
-                ElementProjectile.Spawn(data, origin, dir, hitLayers, transform.root, sortingOrder);
-            }
-            OnNoteFired?.Invoke(i);
-            if (i < sequence.Count - 1) yield return new WaitForSeconds(timeBetweenShots);
+            if (health != null && health.IsDead) yield break;
+            var attack = plan.attacks[i];
+            // fire from the last note of the attack (the one that completed it)
+            Vector2 origin = FiringOriginProvider?.Invoke(attack.notes[attack.notes.Count - 1])
+                             ?? (Vector2)transform.position + muzzleOffset;
+            attackCaster.Cast(attack, origin, hitLayers);
+            foreach (int n in attack.notes) OnNoteFired?.Invoke(n);
+            if (i < plan.attacks.Count - 1) yield return new WaitForSeconds(timeBetweenAttacks);
         }
     }
 }

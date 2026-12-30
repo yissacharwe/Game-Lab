@@ -6,6 +6,8 @@ using UnityEngine.InputSystem;
 /// - WASD (or arrows / gamepad left stick) moves the player via Rigidbody2D.
 /// - The player faces wherever the mouse is on screen.
 /// - Drives the Animator: IsMoving, IsAttacking (bools), AimX, AimY (floats).
+///   AimX/AimY are snapped to 8 directions. Only the S, SE, E, NE and N sprites are drawn;
+///   SW, W and NW use the eastern ones, mirrored here with flipX.
 /// Attach to the "Orpheus" object (the one with the Rigidbody2D).
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
@@ -26,8 +28,10 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float verticalSpeedScale = 1f;
 
     [Header("Facing")]
-    [Tooltip("Flip the sprite left/right toward the mouse. Untick once the Animator uses 8-direction sprites.")]
+    [Tooltip("Mirror the sprite for the western directions (SW, W, NW). Untick if those ever get their own sprites.")]
     [SerializeField] private bool flipSpriteTowardMouse = true;
+    [Tooltip("Centre of Orpheus's body relative to the pivot (his feet). Facing is measured from here.")]
+    [SerializeField] private Vector2 bodyCenter = new Vector2(0f, 0.47f);
     [Tooltip("Sprite to flip left/right toward the mouse. Auto-found if empty.")]
     [SerializeField] private SpriteRenderer spriteRenderer;
     [Tooltip("Set true if the Orpheus sprite is drawn facing LEFT by default.")]
@@ -57,7 +61,11 @@ public class PlayerController : MonoBehaviour
     private static readonly int IsAttackingHash = Animator.StringToHash("IsAttacking");
     private static readonly int AimXHash        = Animator.StringToHash("AimX");
     private static readonly int AimYHash        = Animator.StringToHash("AimY");
+    private static readonly int AttackStateHash     = Animator.StringToHash("Attacking");
+    private static readonly int AttackWalkStateHash = Animator.StringToHash("Attacking/Walking");
     private bool hasIsMoving, hasIsAttacking, hasAimX, hasAimY;
+    private bool attackAnimating;
+    private int attackStartFrame;
 
     private Rigidbody2D rb;
     private Camera cam;
@@ -137,6 +145,8 @@ public class PlayerController : MonoBehaviour
     {
         if (ownsMoveAction) move?.Disable();
         if (ownsAttackAction) attack?.Disable();
+        attackAnimating = false;
+        if (hasIsAttacking && animator != null && animator.isActiveAndEnabled) animator.SetBool(IsAttackingHash, false);
     }
 
     private void OnDestroy()
@@ -159,9 +169,39 @@ public class PlayerController : MonoBehaviour
     {
         if (animator == null) return;
         if (hasIsMoving)    animator.SetBool(IsMovingHash, IsMoving);
-        if (hasIsAttacking) animator.SetBool(IsAttackingHash, IsAttacking);
-        if (hasAimX)        animator.SetFloat(AimXHash, AimDirection.x);
-        if (hasAimY)        animator.SetFloat(AimYHash, AimDirection.y);
+        UpdateAttackAnimation();
+        if (hasIsAttacking) animator.SetBool(IsAttackingHash, attackAnimating);
+        float facing = FacingIndex8 * 45f * Mathf.Deg2Rad;
+        if (hasAimX)        animator.SetFloat(AimXHash, Mathf.Cos(facing));
+        if (hasAimY)        animator.SetFloat(AimYHash, Mathf.Sin(facing));
+    }
+
+    /// <summary>Plays the attack animation once, from start to end. Called when notes are fired.</summary>
+    public void PlayAttackAnimation()
+    {
+        if (animator == null || !hasIsAttacking) return;
+        attackAnimating = true;
+        attackStartFrame = Time.frameCount;
+        animator.SetBool(IsAttackingHash, true);
+        animator.Play(IsMoving ? AttackWalkStateHash : AttackStateHash, 0, 0f);
+    }
+
+    /// <summary>
+    /// Keeps the attack animation going until its last frame. Starting or stopping walking
+    /// partway switches between the standing and walking version without restarting it.
+    /// </summary>
+    private void UpdateAttackAnimation()
+    {
+        if (!attackAnimating || Time.frameCount <= attackStartFrame + 1) return; // let the animator enter the state first
+
+        var state = animator.GetCurrentAnimatorStateInfo(0);
+        bool walkingVersion = state.shortNameHash == AttackWalkStateHash;
+        bool inAttack = walkingVersion || state.shortNameHash == AttackStateHash;
+        bool lastFrame = state.normalizedTime + Time.deltaTime / Mathf.Max(0.01f, state.length) >= 1f;
+
+        if (!inAttack || lastFrame) attackAnimating = false;
+        else if (walkingVersion != IsMoving)
+            animator.Play(IsMoving ? AttackWalkStateHash : AttackStateHash, 0, state.normalizedTime);
     }
 
     private void FixedUpdate()
@@ -180,18 +220,18 @@ public class PlayerController : MonoBehaviour
         Vector2 mouseWorld = cam.ScreenToWorldPoint(mouseScreen);
         MouseWorldPosition = mouseWorld;
 
-        Vector2 toMouse = mouseWorld - (Vector2)transform.position;
+        Vector2 toMouse = mouseWorld - ((Vector2)transform.position + bodyCenter);
         if (toMouse.sqrMagnitude < 0.0001f) return; // mouse on top of player: keep last facing
 
         AimDirection = toMouse.normalized;
         AimAngle = Mathf.Atan2(AimDirection.y, AimDirection.x) * Mathf.Rad2Deg;
         FacingIndex8 = Mathf.RoundToInt(Mathf.Repeat(AimAngle, 360f) / 45f) % 8;
 
-        // Flip the sprite left/right (don't rotate pixel-art body).
+        // Mirror the eastern sprites for NW, W and SW (don't rotate pixel-art body).
         if (flipSpriteTowardMouse && spriteRenderer != null)
         {
-            bool mouseIsLeft = AimDirection.x < 0f;
-            spriteRenderer.flipX = spriteFacesLeft ? !mouseIsLeft : mouseIsLeft;
+            bool facingWest = FacingIndex8 >= 3 && FacingIndex8 <= 5;
+            spriteRenderer.flipX = spriteFacesLeft ? !facingWest : facingWest;
         }
 
         // Rotate an optional aim child (weapon/indicator) to point at the mouse.

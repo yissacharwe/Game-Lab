@@ -43,6 +43,9 @@ public class ElementLibrary : ScriptableObject
 
     public Element[] elements = CreateDefaults();
 
+    [Tooltip("Balance numbers for combos and element reactions.")]
+    public AttackSettings attacks = new AttackSettings();
+
     public Element Get(ElementType type)
     {
         if (elements != null)

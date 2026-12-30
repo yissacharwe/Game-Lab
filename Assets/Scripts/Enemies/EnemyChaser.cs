@@ -17,6 +17,9 @@ public class EnemyChaser : MonoBehaviour
     [SerializeField] private int contactDamage = 1;
     [SerializeField] private float contactKnockback = 4f;
 
+    [Tooltip("Weakened enemies (pollen, chill) deal half damage and wait this long between hits.")]
+    [SerializeField] private float weakenedAttackDelay = 1.5f;
+
     [Header("After being hit")]
     [Tooltip("Seconds the enemy stops chasing after taking a hit, so knockback is visible.")]
     [SerializeField] private float stunTime = 0.25f;
@@ -25,6 +28,7 @@ public class EnemyChaser : MonoBehaviour
     private SpriteRenderer spriteRenderer;
     private Transform target;
     private float stunnedUntil;
+    private float nextContactTime;
 
     private void Awake()
     {
@@ -43,18 +47,22 @@ public class EnemyChaser : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (target == null || Time.time < stunnedUntil) return;
+        if (target == null) return;
+        bool hasStatus = TryGetComponent(out StatusEffects status);
+        if (hasStatus && status.IsStuck) { rb.linearVelocity = Vector2.zero; return; }
+        if (hasStatus && status.IsDisplaced) return; // a tornado, tumbleweed or wave is moving it
+        if (Time.time < stunnedUntil) return;
 
         Vector2 toPlayer = (Vector2)target.position - rb.position;
         float dist = toPlayer.magnitude;
 
-        if (dist > detectRange || dist < stopDistance)
+        if (dist > detectRange || dist < stopDistance || (hasStatus && status.IsBlind))
         {
             rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, Vector2.zero, 20f * Time.fixedDeltaTime);
             return;
         }
 
-        float speedMultiplier = TryGetComponent(out StatusEffects status) ? status.SpeedMultiplier : 1f;
+        float speedMultiplier = hasStatus ? status.SpeedMultiplier : 1f;
         rb.linearVelocity = toPlayer / dist * moveSpeed * speedMultiplier;
         if (spriteRenderer != null) spriteRenderer.flipX = toPlayer.x < 0f;
     }
@@ -63,10 +71,17 @@ public class EnemyChaser : MonoBehaviour
     {
         if (target == null || !collision.transform.IsChildOf(target.root)) return;
         var playerHealth = collision.collider.GetComponentInParent<Health>();
-        if (playerHealth == null) return;
+        if (playerHealth == null || Time.time < nextContactTime) return;
+
+        int damage = contactDamage;
+        if (TryGetComponent(out StatusEffects status) && status.IsWeakened)
+        {
+            damage = Mathf.Max(1, contactDamage / 2);
+            nextContactTime = Time.time + weakenedAttackDelay;
+        }
 
         Vector2 dir = ((Vector2)target.position - rb.position).normalized;
-        playerHealth.TakeDamage(contactDamage, dir * contactKnockback);
+        playerHealth.TakeDamage(damage, dir * contactKnockback);
     }
 
 #if UNITY_EDITOR
