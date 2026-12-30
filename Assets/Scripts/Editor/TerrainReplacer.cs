@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -6,57 +7,92 @@ using UnityEngine.Tilemaps;
 public class TerrainTileReplacer : EditorWindow
 {
     private Tilemap target;
+
     private TileBase original;
     private TileBase replacement;
+
+    private TerrainPreset sourcePreset;
+    private TerrainPreset destinationPreset;
+
     private int seed = 42;
 
     [MenuItem("Tools/Environment/Replace Terrain Tiles")]
     private static void Open()
     {
-        GetWindow<TerrainTileReplacer>("Replace Terrain Tiles");
+        GetWindow<TerrainTileReplacer>("Terrain Tools");
     }
 
     private void OnGUI()
     {
-        GUILayout.Label("Terrain Replacement", EditorStyles.boldLabel);
+        GUILayout.Label("Target", EditorStyles.boldLabel);
 
         target = (Tilemap)EditorGUILayout.ObjectField(
             "Target Tilemap", target, typeof(Tilemap), true);
+
+        bool validTarget = target
+            && !EditorUtility.IsPersistent(target)
+            && !EditorApplication.isPlayingOrWillChangePlaymode;
+
+        EditorGUILayout.Space(12);
+
+        GUILayout.Label(
+            "Single Tile Replacement",
+            EditorStyles.boldLabel);
 
         original = (TileBase)EditorGUILayout.ObjectField(
             "Original Tile", original, typeof(TileBase), false);
 
         replacement = (TileBase)EditorGUILayout.ObjectField(
-            "Replacement Tile", replacement, typeof(TileBase), false);
+            "Replacement Tile", replacement,
+            typeof(TileBase), false);
 
-        EditorGUILayout.Space();
+        bool canReplace = validTarget
+            && original
+            && replacement
+            && original != replacement;
 
-        bool valid = target && original && replacement
-            && original != replacement
-            && !EditorUtility.IsPersistent(target)
-            && !EditorApplication.isPlayingOrWillChangePlaymode;
-
-        using (new EditorGUI.DisabledScope(!valid))
+        using (new EditorGUI.DisabledScope(!canReplace))
         {
             if (GUILayout.Button("Replace All Matching Tiles"))
                 ReplaceTiles();
         }
 
-        EditorGUILayout.Space(15);
+        EditorGUILayout.Space(18);
 
-        GUILayout.Label("Ground Variation", EditorStyles.boldLabel);
+        GUILayout.Label(
+            "Procedural Terrain Generation",
+            EditorStyles.boldLabel);
+
+        sourcePreset = (TerrainPreset)EditorGUILayout.ObjectField(
+            "Source Preset", sourcePreset,
+            typeof(TerrainPreset), false);
+
+        EditorGUI.BeginChangeCheck();
+
+        destinationPreset =
+            (TerrainPreset)EditorGUILayout.ObjectField(
+                "Destination Preset", destinationPreset,
+                typeof(TerrainPreset), false);
+
+        if (EditorGUI.EndChangeCheck() && destinationPreset)
+            seed = destinationPreset.defaultSeed;
 
         seed = EditorGUILayout.IntField("Seed", seed);
 
-        bool canGenerate = target
-            && !EditorUtility.IsPersistent(target)
-            && !EditorApplication.isPlayingOrWillChangePlaymode
-            && (target.name == "Ground" || target.name == "StyxGround");
+        EditorGUILayout.HelpBox(
+            "Only tiles belonging to the source preset " +
+            "will be replaced. Empty cells and unrelated " +
+            "tiles are preserved.",
+            MessageType.Info);
+
+        bool canGenerate = validTarget
+            && sourcePreset
+            && destinationPreset;
 
         using (new EditorGUI.DisabledScope(!canGenerate))
         {
-            if (GUILayout.Button("Generate Ground Variations"))
-                GenerateGroundVariations();
+            if (GUILayout.Button("Generate Terrain"))
+                GenerateTerrain();
         }
     }
 
@@ -64,7 +100,8 @@ public class TerrainTileReplacer : EditorWindow
     {
         int count = 0;
 
-        foreach (Vector3Int cell in target.cellBounds.allPositionsWithin)
+        foreach (Vector3Int cell in
+                 target.cellBounds.allPositionsWithin)
         {
             if (target.GetTile(cell) == original)
                 count++;
@@ -82,92 +119,191 @@ public class TerrainTileReplacer : EditorWindow
             "Replace", "Cancel"))
             return;
 
-        Undo.RegisterCompleteObjectUndo(target, "Replace Terrain Tiles");
+        Undo.RegisterCompleteObjectUndo(
+            target, "Replace Terrain Tiles");
 
         target.SwapTile(original, replacement);
-        target.RefreshAllTiles();
 
-        if (PrefabUtility.IsPartOfPrefabInstance(target))
-            PrefabUtility.RecordPrefabInstancePropertyModifications(target);
-
-        EditorSceneManager.MarkSceneDirty(target.gameObject.scene);
+        SaveChanges();
 
         Debug.Log($"Replaced {count} tiles in {target.name}.");
     }
 
-    private void GenerateGroundVariations()
+    private void GenerateTerrain()
     {
-        Tile[] variants = new Tile[4];
+        if (!ValidatePreset(sourcePreset) ||
+            !ValidatePreset(destinationPreset))
+            return;
 
-        for (int i = 0; i < variants.Length; i++)
+        HashSet<TileBase> sourceTiles = new HashSet<TileBase>();
+
+        foreach (var variant in sourcePreset.variants)
+            sourceTiles.Add(variant.tile);
+
+        int totalWeight = 0;
+
+        foreach (var variant in destinationPreset.variants)
+            totalWeight += variant.weight;
+
+        int[] counts = new int[destinationPreset.variants.Length];
+
+        List<Vector3Int> positions = new List<Vector3Int>();
+        List<TileBase> tiles = new List<TileBase>();
+
+        int matched = 0;
+
+        foreach (Vector3Int cell in
+                 target.cellBounds.allPositionsWithin)
         {
-            string path =
-                $"Assets/Tiles/Terrain/Ground_Stone_{i + 1:00}.asset";
+            TileBase current = target.GetTile(cell);
 
-            variants[i] = AssetDatabase.LoadAssetAtPath<Tile>(path);
+            if (!current || !sourceTiles.Contains(current))
+                continue;
 
-            if (!variants[i] || !variants[i].sprite ||
-                variants[i].colliderType != Tile.ColliderType.Grid)
-            {
-                Debug.LogError($"Invalid ground tile: {path}");
-                return;
-            }
+            matched++;
 
-            for (int j = 0; j < i; j++)
-            {
-                if (variants[i].sprite == variants[j].sprite)
-                {
-                    Debug.LogError("Duplicate ground sprites detected.");
-                    return;
-                }
-            }
+            int roll = GetCellRoll(cell, seed, totalWeight);
+            int index = SelectVariant(roll);
+
+            Tile selected = destinationPreset.variants[index].tile;
+
+            counts[index]++;
+
+            if (current == selected)
+                continue;
+
+            positions.Add(cell);
+            tiles.Add(selected);
+        }
+
+        if (matched == 0)
+        {
+            Debug.LogWarning(
+                $"No tiles from {sourcePreset.name} found " +
+                $"in {target.name}.");
+            return;
+        }
+
+        if (positions.Count == 0)
+        {
+            Debug.Log("Terrain already matches this generation.");
+            return;
         }
 
         if (!EditorUtility.DisplayDialog(
-            "Generate Ground Variations",
-            $"Generate variations on {target.name} using seed {seed}?",
+            "Generate Terrain",
+            $"Tilemap: {target.name}\n" +
+            $"Source: {sourcePreset.name}\n" +
+            $"Destination: {destinationPreset.name}\n" +
+            $"Seed: {seed}\n\n" +
+            $"Matching cells: {matched}\n" +
+            $"Tiles to change: {positions.Count}",
             "Generate", "Cancel"))
             return;
 
         Undo.RegisterCompleteObjectUndo(
-            target, "Generate Ground Variations");
+            target, "Generate Terrain");
 
-        int[] counts = new int[4];
+        target.SetTiles(positions.ToArray(), tiles.ToArray());
 
-        foreach (Vector3Int cell in target.cellBounds.allPositionsWithin)
+        SaveChanges();
+
+        string report =
+            $"Generated {destinationPreset.name} " +
+            $"on {target.name}\nSeed: {seed}\n";
+
+        for (int i = 0; i < counts.Length; i++)
         {
-            TileBase current = target.GetTile(cell);
+            float percentage = 100f * counts[i] / matched;
 
-            if (System.Array.IndexOf<TileBase>(variants, current) < 0)
-                continue;
-
-            int roll = GetCellRoll(cell, seed);
-
-            int index = roll < 30 ? 0
-                      : roll < 40 ? 1
-                      : roll < 55 ? 2
-                      : 3;
-
-            if (current != variants[index])
-                target.SetTile(cell, variants[index]);
-
-            counts[index]++;
+            report +=
+                $"{destinationPreset.variants[i].tile.name}: " +
+                $"{counts[i]} ({percentage:F1}%)\n";
         }
 
+        Debug.Log(report);
+    }
+
+    private bool ValidatePreset(TerrainPreset preset)
+    {
+        if (preset.variants == null ||
+            preset.variants.Length == 0)
+        {
+            Debug.LogError($"{preset.name} has no variants.");
+            return false;
+        }
+
+        HashSet<Sprite> sprites = new HashSet<Sprite>();
+        long totalWeight = 0;
+
+        foreach (var variant in preset.variants)
+        {
+            if (!variant.tile || !variant.tile.sprite)
+            {
+                Debug.LogError(
+                    $"Missing tile or sprite in {preset.name}.");
+                return false;
+            }
+
+            if (variant.weight <= 0)
+            {
+                Debug.LogError(
+                    $"Invalid weight in {preset.name}.");
+                return false;
+            }
+
+            totalWeight += variant.weight;
+
+            if (totalWeight > int.MaxValue)
+            {
+                Debug.LogError("Total weight is too large.");
+                return false;
+            }
+
+            if (variant.tile.colliderType != Tile.ColliderType.Grid)
+            {
+                Debug.LogError(
+                    $"{variant.tile.name} requires Grid collision.");
+                return false;
+            }
+
+            if (!sprites.Add(variant.tile.sprite))
+            {
+                Debug.LogError(
+                    $"Duplicate sprite in {preset.name}.");
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private int SelectVariant(int roll)
+    {
+        for (int i = 0; i < destinationPreset.variants.Length; i++)
+        {
+            roll -= destinationPreset.variants[i].weight;
+
+            if (roll < 0)
+                return i;
+        }
+
+        return destinationPreset.variants.Length - 1;
+    }
+
+    private void SaveChanges()
+    {
         target.RefreshAllTiles();
 
         if (PrefabUtility.IsPartOfPrefabInstance(target))
-            PrefabUtility.RecordPrefabInstancePropertyModifications(target);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(
+                target);
 
         EditorSceneManager.MarkSceneDirty(target.gameObject.scene);
-
-        Debug.Log(
-            $"Ground variations generated. Seed: {seed}\n" +
-            $"G01: {counts[0]}, G02: {counts[1]}, " +
-            $"G03: {counts[2]}, G04: {counts[3]}");
     }
 
-    private static int GetCellRoll(Vector3Int cell, int seed)
+    private static int GetCellRoll(
+        Vector3Int cell, int seed, int totalWeight)
     {
         unchecked
         {
@@ -183,7 +319,7 @@ public class TerrainTileReplacer : EditorWindow
             value *= 0x846ca68bu;
             value ^= value >> 16;
 
-            return (int)(value % 100);
+            return (int)(value % (uint)totalWeight);
         }
     }
 }

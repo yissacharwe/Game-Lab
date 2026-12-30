@@ -1,0 +1,165 @@
+{
+  "tileSize": [
+    64,
+    32
+  ],
+  "pixelsPerUnit": 64,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "projection": {
+    "screenX": "(cellX - cellY) * 32",
+    "screenY": "-(cellX + cellY) * 16",
+    "yAxis": "up",
+    "unityIsometricTilemapCell": "(-cellY, -cellX)"
+  },
+  "modules": [
+    {
+      "name": "Paving_Small_A",
+      "width": 1,
+      "height": 1,
+      "tiles": [
+        {
+          "file": "Paving_Small_A_X0_Y0.png",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "name": "Paving_Small_B",
+      "width": 1,
+      "height": 1,
+      "tiles": [
+        {
+          "file": "Paving_Small_B_X0_Y0.png",
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "name": "Paving_Long_A",
+      "width": 2,
+      "height": 1,
+      "tiles": [
+        {
+          "file": "Paving_Long_A_X0_Y0.png",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "file": "Paving_Long_A_X1_Y0.png",
+          "x": 1,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "name": "Paving_Long_B",
+      "width": 2,
+      "height": 1,
+      "tiles": [
+        {
+          "file": "Paving_Long_B_X0_Y0.png",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "file": "Paving_Long_B_X1_Y0.png",
+          "x": 1,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "name": "Paving_Wide_A",
+      "width": 1,
+      "height": 2,
+      "tiles": [
+        {
+          "file": "Paving_Wide_A_X0_Y0.png",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "file": "Paving_Wide_A_X0_Y1.png",
+          "x": 0,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "name": "Paving_Wide_B",
+      "width": 1,
+      "height": 2,
+      "tiles": [
+        {
+          "file": "Paving_Wide_B_X0_Y0.png",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "file": "Paving_Wide_B_X0_Y1.png",
+          "x": 0,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "name": "Paving_Large_A",
+      "width": 2,
+      "height": 2,
+      "tiles": [
+        {
+          "file": "Paving_Large_A_X0_Y0.png",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "file": "Paving_Large_A_X1_Y0.png",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "file": "Paving_Large_A_X0_Y1.png",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "file": "Paving_Large_A_X1_Y1.png",
+          "x": 1,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "name": "Paving_Large_B",
+      "width": 2,
+      "height": 2,
+      "tiles": [
+        {
+          "file": "Paving_Large_B_X0_Y0.png",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "file": "Paving_Large_B_X1_Y0.png",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "file": "Paving_Large_B_X0_Y1.png",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "file": "Paving_Large_B_X1_Y1.png",
+          "x": 1,
+          "y": 1
+        }
+      ]
+    }
+  ]
+}

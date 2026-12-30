@@ -368,6 +368,10 @@ PrefabInstance:
       value: BrokenPillar_01
       objectReference: {fileID: 0}
     - target: {fileID: 3776935634706063571, guid: 85e4682cdfc69a247a2897b0727d24ad, type: 3}
+      propertyPath: m_Size.y
+      value: 0.875
+      objectReference: {fileID: 0}
+    - target: {fileID: 3776935634706063571, guid: 85e4682cdfc69a247a2897b0727d24ad, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: 94df6e71c2cb98f40868464ba5b60074, type: 3}

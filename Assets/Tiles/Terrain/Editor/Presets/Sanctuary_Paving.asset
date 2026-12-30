@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7acf1a31f8d1e94dbfa5f61afa0937b, type: 3}
+  m_Name: Sanctuary_Paving
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::TerrainPreset
+  defaultSeed: 42
+  variants:
+  - tile: {fileID: 11400000, guid: c92918151d618cf40b4fab1021f9195b, type: 2}
+    weight: 30
+  - tile: {fileID: 11400000, guid: 9b5431dc61baf524f9c3d847808d9b56, type: 2}
+    weight: 20
+  - tile: {fileID: 11400000, guid: 2082bc95532d0da47a3eecf12a7bbb9a, type: 2}
+    weight: 10
+  - tile: {fileID: 11400000, guid: 981d2e078128a654eae0acc7895cf7f6, type: 2}
+    weight: 5
+  - tile: {fileID: 11400000, guid: fd70c91bea0126e4b954729bcf66e0d4, type: 2}
+    weight: 5
+  - tile: {fileID: 11400000, guid: 01d2f10936408684d8c99783c38a55a5, type: 2}
+    weight: 30
