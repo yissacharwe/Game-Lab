@@ -106,7 +106,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1840413030261759188
 Transform:
   m_ObjectHideFlags: 0
@@ -367,6 +367,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BrokenPillar_01
       objectReference: {fileID: 0}
+    - target: {fileID: 3776935634706063571, guid: 85e4682cdfc69a247a2897b0727d24ad, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 94df6e71c2cb98f40868464ba5b60074, type: 3}
     - target: {fileID: 5170378264342068903, guid: 85e4682cdfc69a247a2897b0727d24ad, type: 3}
       propertyPath: m_IsActive
       value: 0
