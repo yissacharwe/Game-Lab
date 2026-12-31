@@ -124,7 +124,7 @@ public class TerrainTileReplacer : EditorWindow
 
         target.SwapTile(original, replacement);
 
-        SaveChanges();
+        RecordTerrainChanges();
 
         Debug.Log($"Replaced {count} tiles in {target.name}.");
     }
@@ -206,7 +206,7 @@ public class TerrainTileReplacer : EditorWindow
 
         target.SetTiles(positions.ToArray(), tiles.ToArray());
 
-        SaveChanges();
+        RecordTerrainChanges();
 
         string report =
             $"Generated {destinationPreset.name} " +
@@ -291,7 +291,7 @@ public class TerrainTileReplacer : EditorWindow
         return destinationPreset.variants.Length - 1;
     }
 
-    private void SaveChanges()
+    private void RecordTerrainChanges()
     {
         target.RefreshAllTiles();
 
