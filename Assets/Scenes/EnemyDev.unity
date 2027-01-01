@@ -544,6 +544,11 @@ Transform:
   - {fileID: 1221404885}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1839735485 &773976105 stripped
+Tilemap:
+  m_CorrespondingSourceObject: {fileID: 6090864599078390129, guid: 11eda865877cd9a49b613b0a2b7d255f, type: 3}
+  m_PrefabInstance: {fileID: 108225063}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1221404884
 GameObject:
   m_ObjectHideFlags: 0
@@ -3678,7 +3683,7 @@ MonoBehaviour:
   m_BlendStyleIndex: 0
   m_FalloffIntensity: 0.5
   m_Color: {r: 0.69803923, g: 0.70980394, b: 0.8784314, a: 1}
-  m_Intensity: 0.5
+  m_Intensity: 1
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
   m_ApplyToSortingLayers: 000000001b13b181
@@ -3851,6 +3856,38 @@ TilemapCollider2D:
   m_CorrespondingSourceObject: {fileID: 7353428572328595321, guid: e661b9c0805988342bc0048b037063b5, type: 3}
   m_PrefabInstance: {fileID: 1794364965}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1933169196
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1933169197}
+  m_Layer: 0
+  m_Name: EnemySpawners
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1933169197
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1933169196}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2009961624}
+  m_Father: {fileID: 2061043264}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2009961623
 GameObject:
   m_ObjectHideFlags: 0
@@ -3862,12 +3899,12 @@ GameObject:
   - component: {fileID: 2009961624}
   - component: {fileID: 2009961625}
   m_Layer: 0
-  m_Name: EnemySpawner
+  m_Name: EntranceSpawner
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &2009961624
 Transform:
   m_ObjectHideFlags: 0
@@ -3881,7 +3918,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2061043264}
+  m_Father: {fileID: 1933169197}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2009961625
 MonoBehaviour:
@@ -3895,13 +3932,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 105f1a8cb9d1386408ee1c3d724fc184, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
+  spawnMode: 1
+  groundTilemap: {fileID: 773976105}
+  enemyGroups:
+  - prefab: {fileID: 223285662537382057, guid: 44ad4c8731fe7694a92218d7a3f0c8dc, type: 3}
+    count: 1
+  - prefab: {fileID: 6440685857383517896, guid: d38706fe3e7235f4795f7a8a96696cfc, type: 3}
+    count: 2
+  - prefab: {fileID: 1662218870737397991, guid: cef5a9408809e1d43a51639ae9d62620, type: 3}
+    count: 1
+  minPlayerDistance: 4
+  minEnemyDistance: 2.5
+  obstacleCheckRadius: 0.5
+  obstacleLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
   enemyPrefab: {fileID: 2497058433627975567, guid: d5de77663f4fef442a1ef65f8dcdfcd6, type: 3}
   spawnInterval: 3
   maxAlive: 5
   minSpawnDistance: 5
   maxSpawnDistance: 8
   spawnArea: {fileID: 108225065}
-  spawnAttempts: 30
+  spawnAttempts: 100
 --- !u!1 &2061043263
 GameObject:
   m_ObjectHideFlags: 0
@@ -3932,7 +3984,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 609360561}
-  - {fileID: 2009961624}
+  - {fileID: 1933169197}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2097032423
